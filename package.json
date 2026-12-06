@@ -77,7 +77,7 @@
   "homepage": "https://github.com/Plasius-LTD/api#readme",
   "dependencies": {
     "@azure/functions": "^4.17.1",
-    "@plasius/translations": "^1.0.30",
+    "@plasius/translations": "^1.0.31",
     "ioredis": "^5.11.1"
   },
   "devDependencies": {
