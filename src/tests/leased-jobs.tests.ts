@@ -48,5 +48,22 @@ describe('bounded outbound worker jobs',()=>{
  it('rejects clock regression between authorization callbacks inside one operation',async()=>{const f=fixture();let calls=0;f.ports.authorize=async()=>{f.setNow(++calls===1?1010:1005);return true;};await expect(f.queue.enqueue(entry())).rejects.toBeInstanceOf(LeasedJobOperationError);expect(f.writes).toHaveLength(0);});
  it('rejects stored creation times newer than their enclosing queue update',async()=>{const f=fixture();await f.queue.enqueue(entry());const snapshot=f.state()!;f.corrupt({...snapshot,state:{...snapshot.state,updatedAt:999}});await expect(f.claim()).rejects.toBeInstanceOf(LeasedJobOperationError);expect(f.writes).toHaveLength(1);});
  it('rejects a store that claims mutation without changing its revision',async()=>{const f=fixture();await f.queue.enqueue(entry());const previous=f.state()!.revision;f.ports.store.compareAndSwap=async()=>({applied:true,revision:previous});await expect(f.queue.enqueue(entry('second'))).rejects.toBeInstanceOf(LeasedJobOperationError);});
+ it('uses the standard server clock and UUID nonce when no test hooks are supplied',async()=>{const f=fixture({now:undefined,nonce:undefined});await f.queue.enqueue(entry());const lease=await f.claim();expect(lease.nonce).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u);expect(lease.expiresAt).toBeGreaterThan(1000);});
+ it.each([{maxActive:4},{maxRetained:2},{leaseMs:1001}])('rejects internally inconsistent policy %o',change=>{expect(()=>fixture({}, {...policy,...change})).toThrow(LeasedJobInputError);});
+ it.each(['queued-attempt','lease-owner','leased-result','completed-result','terminal-binding','terminal-time','capacity'] as const)('rejects impossible stored state: %s',async kind=>{
+  const f=fixture({},kind==='capacity'?{...policy,maxPending:1,maxRetained:2}:policy);await f.queue.enqueue(entry());
+  if(['lease-owner','leased-result','completed-result'].includes(kind)){const lease=await f.claim();if(kind==='completed-result')await f.queue.complete({...handle(lease),resultRef:'done'});}
+  if(['terminal-binding','terminal-time'].includes(kind))await f.queue.cancel({queue:'maintenance',owner:'owner-a',id:'job-a'});
+  const saved=f.state()!,row={...saved.state.jobs[0]!};let rows=[row];
+  if(kind==='queued-attempt')row.attempt=2;
+  else if(kind==='lease-owner')delete row.worker;
+  else if(kind==='leased-result')row.resultRef='unexpected';
+  else if(kind==='completed-result')delete row.resultRef;
+  else if(kind==='terminal-binding')row.worker='unexpected';
+  else if(kind==='terminal-time')row.terminalAt=999;
+  else rows=[row,{...row,id:'other-job'}];
+  f.corrupt({...saved,state:{...saved.state,jobs:rows}});const count=f.writes.length;await expect(f.queue.claim({queue:'maintenance',worker:'worker-a'})).rejects.toBeInstanceOf(LeasedJobOperationError);expect(f.writes).toHaveLength(count);
+ });
+ it('projects completed results privately and refuses terminal cancellation or renewal',async()=>{const f=fixture();await f.queue.enqueue(entry());const lease=await f.claim();await f.queue.complete({...handle(lease),resultRef:'done'});expect(await f.queue.status({queue:'maintenance',owner:'owner-a',id:'job-a'})).toEqual({status:'found',job:{id:'job-a',status:'completed',expiresAt:2000,resultRef:'done'}});expect((await f.queue.cancel({queue:'maintenance',owner:'owner-a',id:'job-a'})).status).toBe('terminal');expect((await f.queue.renew(handle(lease))).status).toBe('stale');expect((await f.queue.renew({...handle(lease),id:'missing'})).status).toBe('missing');});
  it('bounds clocks and nonce factories and never writes malformed authority',async()=>{const f=fixture({now:()=>Number.MAX_SAFE_INTEGER});await expect(f.queue.enqueue(entry())).rejects.toBeInstanceOf(LeasedJobOperationError);const g=fixture({nonce:()=> 'bad nonce'});await g.queue.enqueue(entry());await expect(g.claim()).rejects.toBeInstanceOf(LeasedJobOperationError);expect(g.writes).toHaveLength(1);});
 });
