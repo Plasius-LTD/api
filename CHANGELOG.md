@@ -6,17 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- **Added**
-  - (placeholder)
+### Added
 
-- **Changed**
-  - (placeholder)
-
-- **Fixed**
-  - (placeholder)
-
-- **Security**
-  - (placeholder)
+- Optional bounded worker-job queue with atomic CAS admission, FIFO leases,
+  renewal, expiry/attempt fencing, idempotent completion/cancellation and
+  owner-private status. Reuse strict Schema validation; keep root APIs stable.
+- Independent packed ESM/CJS maintenance consumers and cancellation/concurrency
+  regressions for the leased-job runtime.
 
 ## [1.4.3] - 2026-12-13
 
