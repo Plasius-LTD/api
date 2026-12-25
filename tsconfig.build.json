@@ -16,6 +16,6 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["src/index.ts"],
+  "include": ["src/index.ts", "src/controls/leasedJobs.ts"],
   "exclude": ["node_modules", "dist", "coverage", "tests", "src/tests"]
 }

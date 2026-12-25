@@ -406,3 +406,48 @@ configured. Rollback disables `cd.yml`.
 ## License
 
 Apache-2.0
+
+## Bounded leased jobs (Task91)
+
+Optional `@plasius/api/leased-jobs` supplies `createLeasedJobQueue(policy, ports)`
+and typed enqueue/claim/renew/complete/cancel/owner-status operations. Root APIs
+remain unchanged. This source is not yet a qualified registry release.
+
+Policy explicitly supplies `maxPending` (queued plus leased,1–128), `maxActive`
+(1–16, no greater than pending), `maxRetained` (pending–256), `maxAttempts` (1–100),
+`jobTtlMs`, `leaseMs`, `retentionMs` (1–3600000), and `operationMs` (1–60000).
+Lease duration cannot exceed job lifetime. IDs are1–80 ASCII token characters
+(alphanumeric first, then alphanumeric/colon/dot/underscore/hyphen). They must
+be opaque identifiers, never credentials, raw content, URLs or paths.
+
+Ports supply a durable atomic CAS store, fresh authorization, and optionally a
+server millisecond clock/nonce factory. Default clock is Date.now and nonce is
+established crypto.randomUUID. Authenticate callers before constructing trusted
+commands; `authorize` must bind the exact queue/owner/worker/job scope and check
+revocation/host admission. It runs before storage and again before output/CAS.
+The runtime does not grant capabilities, mint credentials or authorize effects.
+
+Store one queue-bound bounded metadata record with an opaque changing revision.
+CAS must atomically enforce revision and honor its signal/deadline at mutation.
+For claim/renew/complete the context deadline is additionally fenced by lease/job
+expiry. FIFO chooses the oldest eligible queued job; expired leases requeue only
+within job lifetime/attempt budget. Identical enqueue/completion replay is safe;
+conflicting reuse, stale worker/nonce/generation and terminal mutation reject.
+Owner status never exposes input references or worker/lease authority. Completed
+result references require separate host authorization before any delivery.
+
+Timeout/abort/storage/auth failures yield fixed LeasedJobOperationError; invalid
+caller/configuration inputs yield fixed LeasedJobInputError. No retries occur.
+A timeout after CAS invocation may have committed: reconcile by job ID/lease,
+never assume rollback or blindly repeat an effect. Noncooperative ports cannot
+hold the caller's pending operation, but the host still owns resource cleanup.
+Terminal metadata is pruned on authorized operations; host storage TTL must also
+bound idle queue retention. Hosts independently delete raw input/result artifacts
+at their configured expiry. No content/credentials/telemetry/background polling,
+broker connection or new infrastructure is supplied by this module.
+
+Independent maintenance consumers exercise real packed ESM/CJS and strict types.
+See [design](docs/design/leased-worker-jobs.md), [ADR0011](docs/adrs/0011-bounded-worker-job-leases.md)
+and [validation](docs/tdrs/0011-leased-job-validation.md). Source/main CI, approved
+main/cd.yml/production OIDC, exact registry/provenance and installed-consumer
+qualification precede site adoption; no local usable publication or new stage.

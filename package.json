@@ -35,7 +35,11 @@
       "types": "./dist/controls/progressiveCooldown.d.ts",
       "default": "./dist/controls/progressiveCooldown.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./leased-jobs": {
+      "types": "./dist/controls/leasedJobs.d.ts",
+      "default": "./dist/controls/leasedJobs.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
@@ -77,6 +81,7 @@
   "homepage": "https://github.com/Plasius-LTD/api#readme",
   "dependencies": {
     "@azure/functions": "^4.17.1",
+    "@plasius/schema": "1.5.9",
     "@plasius/translations": "^1.0.32",
     "ioredis": "^5.11.1"
   },
@@ -89,12 +94,12 @@
     "@vitest/coverage-v8": "^5.1.1",
     "eslint": "^10.15.0",
     "globals": "^17.14.0",
+    "react": "^19.3.1",
     "rimraf": "^6.1.4",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^5.1.1",
     "vite": "^8.3.8",
-    "react": "^19.3.1"
+    "vitest": "^5.1.1"
   },
   "publishConfig": {
     "access": "public"
