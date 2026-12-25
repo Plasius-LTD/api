@@ -411,7 +411,10 @@ Apache-2.0
 
 Optional `@plasius/api/leased-jobs` supplies `createLeasedJobQueue(policy, ports)`
 and typed enqueue/claim/renew/complete/cancel/owner-status operations. Root APIs
-remain unchanged. This source is not yet a qualified registry release.
+remain unchanged. Verified release1.5.0 was published through owning main/cd.yml/production
+OIDC run51865840785 atcfc6be378f02c3c007b688a77c515cb3ea5d1f6f. Exact registry
+bytes, source/workflow provenance, independent installed consumers and audits
+are qualified; site adoption and host admission are separate gates.
 
 Policy explicitly supplies `maxPending` (queued plus leased,1–128), `maxActive`
 (1–16, no greater than pending), `maxRetained` (pending–256), `maxAttempts` (1–100),

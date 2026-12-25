@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Record verified1.5.0 leased-job release, exact registry/provenance and clean
+  ESM/CJS consumers with preserved root exports; site adoption remains separate.
+
 - **Added**
   - (placeholder)
 
