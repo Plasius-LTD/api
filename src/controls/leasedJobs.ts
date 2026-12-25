@@ -5,7 +5,7 @@ export interface LeasedJobPolicy {maxPending:number;maxActive:number;maxRetained
 export type LeasedJobStatus='queued'|'leased'|'completed'|'cancelled'|'expired'|'failed';
 /** Opaque metadata only. Hosts must never use raw content/credentials as IDs. */
 export interface LeasedJob {id:string;owner:string;kind:string;inputRef:string;createdAt:number;expiresAt:number;status:LeasedJobStatus;attempt:number;worker?:string;nonce?:string;leaseUntil?:number;resultRef?:string;terminalAt?:number}
-export interface LeasedJobState {readonly queue:string;readonly jobs:readonly Readonly<LeasedJob>[]}
+export interface LeasedJobState {readonly queue:string;readonly updatedAt:number;readonly jobs:readonly Readonly<LeasedJob>[]}
 export interface LeasedJobSnapshot {readonly revision:string;readonly state:LeasedJobState}
 /** Stores must enforce both atomic revision and this cancellation/deadline context. */
 export interface LeasedJobContext {readonly signal:AbortSignal;readonly deadlineAtMs:number}
@@ -60,11 +60,11 @@ const handleSchema=strict(handleShape(),'Handle'),completeSchema=strict({...hand
 const jobShape={id:token(),owner:token(),kind:token(),inputRef:token(),createdAt:integer(Number.MAX_SAFE_INTEGER),expiresAt:integer(Number.MAX_SAFE_INTEGER),status:field.string().required().enum(['queued','leased','completed','cancelled','expired','failed']),attempt:integer(100),worker:token().optional(),nonce:token().optional(),leaseUntil:integer(Number.MAX_SAFE_INTEGER).optional(),resultRef:token().optional(),terminalAt:integer(Number.MAX_SAFE_INTEGER).optional()};
 const jobFields=new Set(Object.keys(jobShape));
 const jobs=()=>field.array(field.object(jobShape).required().validator(value=>Object.keys(value).every(key=>jobFields.has(key)))).required().validator(value=>Array.isArray(value)&&value.length<=256);
-const snapshotSchema=strict({revision:field.string().required().validator(value=>value.length>=1&&value.length<=200),state:field.object({queue:token(),jobs:jobs()}).required().validator(value=>Object.keys(value).every(key=>key==='jobs'||key==='queue'))},'Snapshot');
+const snapshotSchema=strict({revision:field.string().required().validator(value=>value.length>=1&&value.length<=200),state:field.object({queue:token(),updatedAt:integer(Number.MAX_SAFE_INTEGER),jobs:jobs()}).required().validator(value=>Object.keys(value).every(key=>key==='jobs'||key==='queue'||key==='updatedAt'))},'Snapshot');
 const nonceSchema=strict({nonce:token()},'Nonce');
 const receiptSchema=strict({applied:field.boolean().required(),revision:field.string().optional().validator(value=>value.length>=1&&value.length<=200)},'Receipt');
 const terminal=(job:LeasedJob)=>job.status!=='queued'&&job.status!=='leased';
-const freezeState=(queue:string,jobs:readonly LeasedJob[]):LeasedJobState=>Object.freeze({queue,jobs:Object.freeze(jobs.map(job=>Object.freeze({...job})))});
+const freezeState=(queue:string,jobs:readonly LeasedJob[],updatedAt:number):LeasedJobState=>Object.freeze({queue,updatedAt,jobs:Object.freeze(jobs.map(job=>Object.freeze({...job})))});
 const outcome=(status:'denied'|'full'|'collision'|'conflict'|'missing'|'stale'|'terminal'|'busy'|'idle'):LeasedJobResult=>Object.freeze({status});
 const replay=(status:LeasedJobStatus,replayed:boolean):LeasedJobResult=>Object.freeze({status,replayed});
 const leaseView=(job:LeasedJob):LeasedJobLease=>Object.freeze({id:job.id,kind:job.kind,inputRef:job.inputRef,expiresAt:job.expiresAt,leaseUntil:job.leaseUntil!,worker:job.worker!,nonce:job.nonce!,attempt:job.attempt});
@@ -73,13 +73,13 @@ export function createLeasedJobQueue(input:LeasedJobPolicy,ports:LeasedJobPorts)
   const policy=read<LeasedJobPolicy>(policySchema,input);
   if(policy.maxActive>policy.maxPending||policy.maxRetained<policy.maxPending||policy.leaseMs>policy.jobTtlMs)invalid();
   const clock=()=>{const value=(ports.now??Date.now)();if(!Number.isSafeInteger(value)||value<0||value>Number.MAX_SAFE_INTEGER-10860000)unavailable();return value;};
-  const inspect=(snapshot:LeasedJobSnapshot|null,queue:string):{revision:string|null;jobs:LeasedJob[]}=>{
-    if(snapshot===null)return {revision:null,jobs:[]};
+  const inspect=(snapshot:LeasedJobSnapshot|null,queue:string):{revision:string|null;updatedAt:number;jobs:LeasedJob[]}=>{
+    if(snapshot===null)return {revision:null,updatedAt:0,jobs:[]};
     const parsed=read<LeasedJobSnapshot>(snapshotSchema,snapshot),seen=new Set<string>();
     if(parsed.state.queue!==queue)unavailable();
     let pending=0,active=0;
     for(const job of parsed.state.jobs){
-      if(seen.has(job.id)||job.expiresAt<=job.createdAt||job.expiresAt-job.createdAt>policy.jobTtlMs||job.attempt>policy.maxAttempts)unavailable();seen.add(job.id);
+      if(seen.has(job.id)||job.createdAt>parsed.state.updatedAt||job.terminalAt!==undefined&&job.terminalAt>parsed.state.updatedAt||job.leaseUntil!==undefined&&job.leaseUntil-parsed.state.updatedAt>policy.leaseMs||job.expiresAt<=job.createdAt||job.expiresAt-job.createdAt>policy.jobTtlMs||job.attempt>policy.maxAttempts)unavailable();seen.add(job.id);
       const bound=job.worker!==undefined&&job.nonce!==undefined&&job.leaseUntil!==undefined;
       if(job.status==='queued'){
         if(job.attempt>=policy.maxAttempts||job.worker!==undefined||job.nonce!==undefined||job.leaseUntil!==undefined||job.resultRef!==undefined||job.terminalAt!==undefined)unavailable();pending++;
@@ -91,7 +91,7 @@ export function createLeasedJobQueue(input:LeasedJobPolicy,ports:LeasedJobPorts)
       if(terminal(job)&&(job.terminalAt!<job.createdAt||job.terminalAt!>job.expiresAt))unavailable();
     }
     if(parsed.state.jobs.length>policy.maxRetained||pending>policy.maxPending||active>policy.maxActive)unavailable();
-    return {revision:parsed.revision,jobs:parsed.state.jobs.map(job=>({...job}))};
+    return {revision:parsed.revision,updatedAt:parsed.state.updatedAt,jobs:parsed.state.jobs.map(job=>({...job}))};
   };
   const normalize=(jobs:LeasedJob[],now:number)=>jobs.flatMap(job=>{
     let next={...job};
@@ -107,7 +107,8 @@ export function createLeasedJobQueue(input:LeasedJobPolicy,ports:LeasedJobPorts)
     const context=Object.freeze({signal:controller.signal,deadlineAtMs});
     const abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
     const timer=setTimeout(abort,policy.operationMs);
-    const check=()=>{const now=clock();if(controller.signal.aborted||now<started||now>=deadlineAtMs)unavailable();return now;};
+    let observed=started;
+    const check=()=>{const now=clock();if(controller.signal.aborted||now<observed||now>=deadlineAtMs)unavailable();observed=now;return now;};
     const wait=async<T>(call:()=>Promise<T>):Promise<T>=>{
       check();return await new Promise<T>((resolve,reject)=>{
         const cancelled=()=>reject(new LeasedJobOperationError());controller.signal.addEventListener('abort',cancelled,{once:true});
@@ -118,7 +119,8 @@ export function createLeasedJobQueue(input:LeasedJobPolicy,ports:LeasedJobPorts)
     try{
       if(!await wait(()=>ports.authorize(operation,scope,context)))return outcome('denied');
       const raw=await wait(()=>ports.store.read(command.queue,context));
-      const snapshot=inspect(raw,command.queue),before=snapshot.jobs,now=check(),jobs=normalize(before,now);let changed=JSON.stringify(before)!==JSON.stringify(jobs);
+      const snapshot=inspect(raw,command.queue),before=snapshot.jobs,now=check();if(now<snapshot.updatedAt)unavailable();
+      const jobs=normalize(before,now);let changed=JSON.stringify(before)!==JSON.stringify(jobs);
       const find='id'in command?jobs.find(job=>job.id===command.id):undefined;
       let result:LeasedJobResult;
       if(operation==='enqueue'){
@@ -163,9 +165,9 @@ export function createLeasedJobQueue(input:LeasedJobPolicy,ports:LeasedJobPorts)
         }
         if(check()>=mutationDeadline)unavailable();
         const mutationContext=Object.freeze({...context,deadlineAtMs:mutationDeadline});
-        const saved=read<{applied:boolean;revision?:string}>(receiptSchema,await wait(()=>ports.store.compareAndSwap({queue:command.queue,expectedRevision:snapshot.revision,state:freezeState(command.queue,jobs)},mutationContext)));
+        const saved=read<{applied:boolean;revision?:string}>(receiptSchema,await wait(()=>ports.store.compareAndSwap({queue:command.queue,expectedRevision:snapshot.revision,state:freezeState(command.queue,jobs,check())},mutationContext)));
         if(check()>=mutationDeadline)unavailable();
-        if(saved.applied&&saved.revision===undefined||!saved.applied&&saved.revision!==undefined)unavailable();if(!saved.applied)return outcome('conflict');
+        if(saved.applied&&(saved.revision===undefined||saved.revision===snapshot.revision)||!saved.applied&&saved.revision!==undefined)unavailable();if(!saved.applied)return outcome('conflict');
       }
       return result;
     }catch{return unavailable();}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);controller.abort();}

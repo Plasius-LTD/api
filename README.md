@@ -421,13 +421,16 @@ Lease duration cannot exceed job lifetime. IDs are1–80 ASCII token characters
 be opaque identifiers, never credentials, raw content, URLs or paths.
 
 Ports supply a durable atomic CAS store, fresh authorization, and optionally a
-server millisecond clock/nonce factory. Default clock is Date.now and nonce is
+server millisecond clock/nonce factory. Injected nonce factories are trusted
+test/infrastructure hooks; never use client/model output. Default clock is Date.now and nonce is
 established crypto.randomUUID. Authenticate callers before constructing trusted
 commands; `authorize` must bind the exact queue/owner/worker/job scope and check
 revocation/host admission. It runs before storage and again before output/CAS.
 The runtime does not grant capabilities, mint credentials or authorize effects.
 
-Store one queue-bound bounded metadata record with an opaque changing revision.
+Store one queue-bound bounded metadata record with an opaque changing revision
+and server updatedAt. Clock regression behind that update or within an operation
+rejects without claiming authority.
 CAS must atomically enforce revision and honor its signal/deadline at mutation.
 For claim/renew/complete the context deadline is additionally fenced by lease/job
 expiry. FIFO chooses the oldest eligible queued job; expired leases requeue only
