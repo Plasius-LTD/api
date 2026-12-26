@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.6.0] - 2026-12-26
+
 ### Added
 
 - Optional scoped service credentials with one-time issuance, hash-only frozen
@@ -600,7 +614,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Initial public release scaffold for `@plasius/api`.
 
-[Unreleased]: https://github.com/Plasius-LTD/api/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/api/compare/v1.6.0...HEAD
 [1.0.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.0.0
 [1.0.1]: https://github.com/Plasius-LTD/api/releases/tag/v1.0.1
 [1.0.2]: https://github.com/Plasius-LTD/api/releases/tag/v1.0.2
@@ -635,3 +649,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [1.4.2]: https://github.com/Plasius-LTD/api/releases/tag/v1.4.2
 [1.4.3]: https://github.com/Plasius-LTD/api/releases/tag/v1.4.3
 [1.5.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.5.0
+[1.6.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.6.0
