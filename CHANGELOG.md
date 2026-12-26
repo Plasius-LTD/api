@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [1.9.0] - 2026-12-26
+
 - Add an optional browser-safe JSON-object budget entry sharing the existing
   record validator, preserving legacy errors and exact UTF8/replay semantics.
 
@@ -649,7 +663,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Initial public release scaffold for `@plasius/api`.
 
-[Unreleased]: https://github.com/Plasius-LTD/api/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/Plasius-LTD/api/compare/v1.9.0...HEAD
 [1.0.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.0.0
 [1.0.1]: https://github.com/Plasius-LTD/api/releases/tag/v1.0.1
 [1.0.2]: https://github.com/Plasius-LTD/api/releases/tag/v1.0.2
@@ -687,3 +701,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [1.6.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.6.0
 [1.7.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.7.0
 [1.8.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.8.0
+[1.9.0]: https://github.com/Plasius-LTD/api/releases/tag/v1.9.0
