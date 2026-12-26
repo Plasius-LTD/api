@@ -507,7 +507,10 @@ precede host adoption; no new staging or local usable publication.
 
 Optional `@plasius/api/conditional-records` exports `createConditionalRecords`,
 `isBoundedJsonObject`, types and fixed input/operation errors. Existing root, queue
-and credential APIs are unchanged. The runtime implements logical revision checks,
+and credential APIs are unchanged. Release1.7.0 is verified through owning
+main/production OIDC CD51872492302 at e89e03c05f70b7433edf7e13328a37f1eed51179,
+with exact registry/provenance/signatures and18 independent consumers/types/audits0.
+The runtime implements logical revision checks,
 receipt replay/collision detection, bounded JSON validation and atomic storage
 orchestration; hosts supply actual encrypted storage and fresh authorization.
 
