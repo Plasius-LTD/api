@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add an optional browser-safe JSON-object budget entry sharing the existing
+  record validator, preserving legacy errors and exact UTF8/replay semantics.
+
 - Record verified1.8.0 bounded-reader release, exact registry/provenance and actual
   archive/registry ESM/CJS/types/Chromium/WebKit consumers; host adoption stays separate.
 

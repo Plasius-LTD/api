@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
+import {jsonObjectBudgetShape as budgetShape,validJsonObject as validJson,type JsonObjectBudget} from './jsonObjectCore.js';
 import {createSchema,field,type SchemaShape} from '@plasius/schema';
-/** Explicit structural budgets for an untrusted JSON object, never business authority. */
-export interface JsonObjectBudget {maxBytes:number;maxDepth:number;maxNodes:number;maxArrayLength:number;maxObjectKeys:number;maxKeyLength:number;maxStringLength:number}
+export type {JsonObjectBudget} from './jsonObjectCore.js';
 export interface ConditionalRecordPolicy {json:JsonObjectBudget;maxReceipts:number;maxActive:number;operationMs:number}
 export interface ConditionalRecordReceipt {readonly id:string;readonly digest:string;readonly revision:number}
 export interface ConditionalRecordState {readonly scope:string;readonly revision:number;readonly value?:string;readonly receipts:readonly ConditionalRecordReceipt[]}
@@ -26,7 +26,6 @@ const integer=(max:number,min=1)=>field.number().required().validator(value=>Num
 const scope=()=>field.string().required().validator(value=>value.length>=1&&value.length<=512&&/^[A-Za-z0-9][A-Za-z0-9._:@|~-]*$/u.test(value));
 const operationId=()=>field.string().required().validator(value=>value.length>=1&&value.length<=128&&/^[A-Za-z0-9_-]+$/u.test(value));
 const etag=()=>field.string().required().validator(value=>value.length>=1&&value.length<=256&&/^[\x20-\x7e]+$/u.test(value));
-const budgetShape={maxBytes:integer(262144),maxDepth:integer(32),maxNodes:integer(20000),maxArrayLength:integer(4096),maxObjectKeys:integer(1024),maxKeyLength:integer(1024),maxStringLength:integer(262144)};
 const exact=(value:object,keys:readonly string[])=>Object.keys(value).every(key=>keys.includes(key));
 const strict=(shape:SchemaShape,name:string)=>createSchema(shape,'PlasiusApiConditionalRecords.'+name,{unknownFields:'reject',schemaValidator:(_value,context)=>Boolean(context&&!context.wasProvided('type')&&!context.wasProvided('version'))});
 type Validator={validate(value:unknown):{valid:boolean;value?:unknown}};
@@ -39,19 +38,6 @@ const receiptShape={id:operationId(),digest:field.string().required().validator(
 const stateShape={scope:scope(),revision:integer(Number.MAX_SAFE_INTEGER-1),value:field.string().optional(),receipts:field.array(field.object(receiptShape).required().validator(value=>exact(value,Object.keys(receiptShape)))).required().validator(value=>Array.isArray(value)&&value.length<=128)};
 const snapshotSchema=strict({etag:etag(),state:field.object(stateShape).required().validator(value=>exact(value,Object.keys(stateShape)))},'Snapshot');
 const casSchema=strict({applied:field.boolean().required(),etag:etag().optional()},'Cas');
-function validJson(raw:unknown,budget:JsonObjectBudget):raw is string {
-  if(typeof raw!=='string'||raw.length>budget.maxBytes||Buffer.byteLength(raw,'utf8')>budget.maxBytes)return false;
-  try{
-    const root:unknown=JSON.parse(raw);if(root===null||typeof root!=='object'||Array.isArray(root))return false;let nodes=0;
-    const visit=(value:unknown,depth:number):boolean=>{
-      if(++nodes>budget.maxNodes||depth>budget.maxDepth)return false;
-      if(Array.isArray(value))return value.length<=budget.maxArrayLength&&value.every(item=>visit(item,depth+1));
-      if(value!==null&&typeof value==='object'){const keys=Object.keys(value);return keys.length<=budget.maxObjectKeys&&keys.every(key=>key.length<=budget.maxKeyLength&&!['__proto__','constructor','prototype'].includes(key)&&visit((value as Record<string,unknown>)[key],depth+1));}
-      return value===null||typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=budget.maxStringLength;
-    };
-    return visit(root,0);
-  }catch{return false;}
-}
 /** Rejects unsafe JSON keys and resource excess; preserves exact bytes for replay identity. */
 export function isBoundedJsonObject(value:unknown,budget:JsonObjectBudget):value is string {return validJson(value,read<JsonObjectBudget>(budgetSchema,budget));}
 const result=(status:'denied'|'conflict'|'collision'|'busy'):ConditionalRecordResult=>Object.freeze({status});

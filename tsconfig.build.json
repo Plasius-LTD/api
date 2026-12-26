@@ -4,7 +4,9 @@
     "module": "commonjs",
     "moduleResolution": "node",
     "ignoreDeprecations": "6.0",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
@@ -16,6 +18,19 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["src/index.ts", "src/controls/leasedJobs.ts", "src/controls/serviceCredentials.ts", "src/controls/conditionalRecords.ts", "src/controls/bodyReader.ts"],
-  "exclude": ["node_modules", "dist", "coverage", "tests", "src/tests"]
+  "include": [
+    "src/index.ts",
+    "src/controls/leasedJobs.ts",
+    "src/controls/serviceCredentials.ts",
+    "src/controls/conditionalRecords.ts",
+    "src/controls/bodyReader.ts",
+    "src/controls/jsonObjects.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "tests",
+    "src/tests"
+  ]
 }
