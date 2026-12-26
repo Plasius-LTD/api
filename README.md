@@ -10,6 +10,49 @@
 
 Public generic API helper package.
 
+## Portable bounded response reading
+
+The optional import-free `@plasius/api/body-reader` entry supports native browser
+ESM and Node CJS. Its root and earlier Node helpers keep their existing exports.
+
+```ts
+import { readBoundedJsonBody } from '@plasius/api/body-reader';
+
+// The host owns fetch authorization, HTTP status/type checks and admission.
+const dto: unknown = await readBoundedJsonBody(response.body, {
+  maxBytes: 65_536,
+  maxChunks: 512,
+  timeoutMs: 5_000,
+}, signal);
+// Validate dto using the host's Schema / published DTO contract before use.
+```
+
+`readBoundedBody` returns detached bytes and allows 1..4 MiB. The JSON companion
+allows 1..256 KiB, fatal UTF-8 and native JSON.parse, returning unknown data.
+Both require `maxChunks` 1..16384 (including empty chunks) and `timeoutMs`
+1..60000. Policies are plain own-data objects with exactly these three fields.
+Null means an empty body for bytes and invalid JSON. Native streams/signals must
+belong to the current realm. See the [contract](docs/design/bounded-body-reader.md)
+for fixed errors, memory/producer constraints and synchronous parsing limits.
+
+The one operation deadline includes consumption and decoding; caller abort and
+failure cancel/release the reader without waiting for an uncooperative producer.
+There is no fetch, retry, credential, cache or telemetry. Hosts still bound
+concurrency and validate response status/content and DTO authority. Install-time
+dependencies of older API helpers do not enter this optional runtime graph.
+
+`npm run build` compiles the same leaf into both export branches and generates
+the native ESM marker; do not edit `dist`. Full coverage includes independent
+packed ESM/CJS/types consumers and older subpaths. A separately installed
+`fixtures/leased-jobs/body-browser.mjs` checks the actual packed ESM with a native
+Chromium browser under restrictive CSP; set `CHROMIUM` to an existing executable.
+Its temporary loopback fixture is closed afterward and is not an app server.
+
+The linked consuming Feature2637 inherits the remote
+`hearthward.family-playtest.enabled` flag, disabled until host qualification.
+Disable the feature before rolling back its transport dependency. Publication
+uses the existing main/production GitHub CD path and does not activate a host.
+
 ## What this package contains
 
 - Public helper exports compiled to `dist/**`

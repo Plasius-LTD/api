@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Add optional native browser ESM/Node CJS `body-reader` with explicit byte,
+  chunk and operation deadlines, abort/cleanup and bounded unknown JSON decoding.
+
 - Record verified1.7.0 conditional-record release, registry/provenance and actual
   independent ESM/CJS/save-session recovery consumers; host adoption stays separate.
 
