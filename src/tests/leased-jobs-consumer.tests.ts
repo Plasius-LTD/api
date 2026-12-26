@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdtempSync,writeFileSync,copyFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,isAbsolute,basename} from 'node:path';
-it('qualifies packed queue and service credentials in independent anonymous ESM/CJS consumers',()=>{
+it('qualifies packed queue, service credentials and conditional records in independent anonymous ESM/CJS consumers',()=>{
   const npm=process.env.npm_execpath;if(!npm||!isAbsolute(npm)||basename(npm)!=='npm-cli.js')throw Error('Run packed qualification through npm.');
   const directory=mkdtempSync(join(tmpdir(),'api-leased-consumer-'));let stage='pack';
   const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>!key.toLowerCase().startsWith('npm_')&&!['node_auth_token'].includes(key.toLowerCase())));
@@ -13,9 +13,9 @@ it('qualifies packed queue and service credentials in independent anonymous ESM/
   try{
     const archive=JSON.parse(execFileSync(process.execPath,[npm,'pack','--ignore-scripts','--json','--pack-destination',directory],{...options,cwd:process.cwd()})) as {filename:string}[];
     const filename=archive[0]?.filename;if(!filename||!/^[a-z0-9][a-z0-9._-]*\.tgz$/u.test(filename))throw Error('Bad archive metadata');copyFileSync(join(directory,filename),join(directory,'adapter.tgz'));
-    for(const file of ['consumer.test.mjs','consumer.mts','credentials.test.mjs','credentials.mts'])copyFileSync(join(process.cwd(),'fixtures/leased-jobs',file),join(directory,file));
+    for(const file of ['consumer.test.mjs','consumer.mts','credentials.test.mjs','credentials.mts','records.test.mjs','records.mts'])copyFileSync(join(process.cwd(),'fixtures/leased-jobs',file),join(directory,file));
     writeFileSync(join(directory,'package.json'),readFileSync(join(process.cwd(),'fixtures/leased-jobs/package.template.json')));
-    for(const [name,args]of [['install',[npm,'install','--ignore-scripts','--no-audit','--no-fund']],['audit',[npm,'audit','--audit-level=low']],['runtime',['--test','consumer.test.mjs','credentials.test.mjs']],['types',[join(process.cwd(),'node_modules/typescript/bin/tsc'),'--noEmit','--strict','--module','nodenext','--target','es2022','consumer.mts','credentials.mts']]] as const){
+    for(const [name,args]of [['install',[npm,'install','--ignore-scripts','--no-audit','--no-fund']],['audit',[npm,'audit','--audit-level=low']],['runtime',['--test','consumer.test.mjs','credentials.test.mjs','records.test.mjs']],['types',[join(process.cwd(),'node_modules/typescript/bin/tsc'),'--noEmit','--strict','--module','nodenext','--target','es2022','consumer.mts','credentials.mts','records.mts']]] as const){
       stage=name;execFileSync(process.execPath,args,{...options,cwd:directory});
     }
     expect(stage).toBe('types');

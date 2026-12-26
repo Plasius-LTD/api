@@ -43,6 +43,10 @@
     "./service-credentials": {
       "types": "./dist/controls/serviceCredentials.d.ts",
       "default": "./dist/controls/serviceCredentials.js"
+    },
+    "./conditional-records": {
+      "types": "./dist/controls/conditionalRecords.d.ts",
+      "default": "./dist/controls/conditionalRecords.js"
     }
   },
   "scripts": {
