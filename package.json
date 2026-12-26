@@ -57,6 +57,16 @@
         "types": "./dist/controls/bodyReader.d.ts",
         "default": "./dist/controls/bodyReader.js"
       }
+    },
+    "./json-objects": {
+      "import": {
+        "types": "./dist/web/jsonObjects.d.ts",
+        "default": "./dist/web/jsonObjects.js"
+      },
+      "require": {
+        "types": "./dist/controls/jsonObjects.d.ts",
+        "default": "./dist/controls/jsonObjects.js"
+      }
     }
   },
   "scripts": {

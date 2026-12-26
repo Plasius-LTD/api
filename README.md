@@ -627,3 +627,19 @@ Verified release: @plasius/api@1.8.0, source4cef985f694e8ec0e6886864d78f9b7db93d
 172-file archive17886505647 SHA256073c0031c0122a397199c411ff25b514a58025224c8ac361dc72d16415e140a7 and SBOM17886032952/SHA5d5826bd2c1f08c3b9b4eb7fdd6e4d26f11bbb82f0a04a0eab99b3a5681e8205/12 runtime components verified. Anonymous registry bytes equal pipeline, signed source/main/cd.yml provenance,26 actual archive+registry ESM/CJS/type consumers/full audits0/older root exports passed. Registry21 verified signatures/8 attestations. Native Chromium and WebKit loaded5081-byte import-free ESM under restrictive CSP, native byte/JSON/abort behavior passed. No new runtime dependency, stage/token/settings/local usable publication or host rollout. Mobile speech and zero-cost hosting remain separate.
 
 Source qualification:47 reader regressions/439 total Vitest and26 installed consumer cases pass. Reader49lines/13functions/58branches100%, marker7lines/1function100%; combined1439/1554lines92.59%. Strict source/changed-test types, lint/build/privacy/pack and full audit0. The optional reader does not grant DTO/world authority; admission and concurrency remain host-owned.
+
+
+## Portable JSON object budgets (unreleased source)
+
+The optional `@plasius/api/json-objects` entry is implemented for browser and
+Node consumers. It remains pending owning CI/CD/registry qualification; do not
+adopt a source/candidate alias. `isBoundedJsonObject(raw, budget)` validates a
+bounded object string without altering its exact bytes. Explicit budgets cover
+UTF8 bytes, depth, nodes, array length, object keys, key units and string units.
+Invalid closed policy throws fixed `JsonObjectInputError`; invalid or excessive
+JSON returns false. The existing conditional-record helper/error class remains
+stable and now shares the same core. Native parsing is synchronous and bounded.
+No Node globals or storage/auth/network capability is provided by this leaf.
+See [the contract](docs/design/portable-json-objects.md),
+[ADR0015](docs/adrs/0015-portable-json-object-budgets.md) and
+[qualification](docs/tdrs/0015-json-object-validation.md).
