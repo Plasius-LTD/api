@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Optional scoped service credentials with one-time issuance, hash-only frozen
+  descriptors, canonical public-ID lookup and exact queue/operation/time/revocation
+  authentication over established Node crypto and existing constant-time comparison.
+- Independent packed ESM/CJS credential and leased-job composition consumers;
+  preserve existing root/queue APIs and fail closed without secret reflection.
+
 - Record verified1.5.0 leased-job release, exact registry/provenance and clean
   ESM/CJS consumers with preserved root exports; site adoption remains separate.
 
