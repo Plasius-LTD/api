@@ -13,3 +13,5 @@
 - [ADR-0011: Reconcile Immutable Acceptance with Isolated Control Identifiers](./adr-0011-identifier-isolated-acceptance-reconciliation.md)
 - [ADR-0012: Anchor Immutable Acceptance to Server Reservation Time](./adr-0012-anchor-acceptance-to-reservation-time.md)
 - [ADR-0013: Support host-owned shared request counters](./adr-0013-shared-request-counters.md)
+
+- [ADR0013: Conditional-record receipts](0013-conditional-record-receipts.md)

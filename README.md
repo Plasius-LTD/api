@@ -502,3 +502,74 @@ in ESM/CJS with strict types. See [design](docs/design/scoped-service-credential
 [validation](docs/tdrs/0012-service-credential-validation.md). Owning source/main
 CI, normal main/production OIDC CD and exact registry/provenance/consumer checks
 precede host adoption; no new staging or local usable publication.
+
+## Replayable conditional records (Task99)
+
+Optional `@plasius/api/conditional-records` exports `createConditionalRecords`,
+`isBoundedJsonObject`, types and fixed input/operation errors. Existing root, queue
+and credential APIs are unchanged. The runtime implements logical revision checks,
+receipt replay/collision detection, bounded JSON validation and atomic storage
+orchestration; hosts supply actual encrypted storage and fresh authorization.
+
+```ts
+import {createConditionalRecords} from '@plasius/api/conditional-records';
+const records = createConditionalRecords({
+  json: {maxBytes:65536, maxDepth:12, maxNodes:12000, maxArrayLength:512,
+    maxObjectKeys:128, maxKeyLength:128, maxStringLength:2048},
+  maxReceipts:64, maxActive:4, operationMs:5000,
+}, {store, authorize}); // trusted host dependencies, never request-provided
+const result = await records.write({scope: serverDerivedScope, expectedRevision:0,
+  operationId:'globally_unique_attempt', value:'{"state":"ready"}'}, signal);
+```
+
+A scope is1–512 bounded ASCII key characters; do not use raw credentials or email
+addresses. Derive it from the authenticated principal, never a caller's account
+parameter. `read({scope}, signal)` returns `found` with logical revision0/value
+null when absent. `write` requires expected revision0..MAX_SAFE_INTEGER-1. Omitted
+or null value means deletion: persist a tombstone with the next revision, never
+reset to absence. A non-null value must be a bounded JSON object string. Host
+business/content validation is still required; this is untrusted backup data.
+
+Optional operation IDs are1–128 ASCII letters/digits/underscore/hyphen. Generate
+a unique ID per attempt and retain it across retries/restarts. Matching exact
+expected-revision/value bytes acknowledges the original revision **before** stale
+revision checking; differing input returns `collision`. Later state is not
+replaced during replay. New writes require matching revision and exactly one CAS;
+failed CAS returns `conflict` without retry. No-ID legacy writes remain conditional.
+Retain1–128 receipts atomically alongside the value/revision; evicted old IDs have
+stale revisions and cannot apply again. If another writer has advanced state, an
+old replay acknowledgement is not a fresh read; reconcile subsequent conflicts.
+
+Storage `read` returns null or `{etag,state:{scope,revision,value?,receipts}}`;
+omitted `value` is a tombstone. Receipts are ordered `{id,digest,revision}`. CAS
+atomically checks `expectedEtag` (null means absent) and persists the entire frozen
+state, returning `{applied:true,etag}` with a changed opaque ETag or `{applied:false}`.
+Do not implement read-then-unconditional-upsert. Preserve receipts/tombstone on
+ordinary deletion; hard account erasure removes the whole record. The store must
+enforce the supplied signal/deadline and host authorization at persistence.
+
+Fresh `authorize('read'|'write',scope,context)` runs before storage and again before
+any read/replay/conflict output or mutation. False returns `denied`. Invalid input
+throws fixed `ConditionalRecordInputError`; malformed stores, port failures,
+timeout/abort/backward clock throw fixed `ConditionalRecordOperationError`.
+A timed-out CAS may already be committed: replay the original ID rather than
+assuming rollback. No side effect is undone by a late authorization change.
+Do not log payloads or scopes; encryption, hard erasure, request admission and
+credentials remain host responsibilities.
+
+All resource policies are explicit positive integers: JSON bytes/string length
+<=262144, depth<=32, nodes<=20000, array length<=4096, keys/key length<=1024;
+maxActive<=64 and operationMs<=60000. JSON validation rejects nonobject roots,
+nonfinite numbers, prototype-related keys and exceeded budgets. Per-instance
+active operations and outstanding calls are bounded by maxActive; timed-out
+noncooperative calls hold permits until settlement, so later calls return `busy`.
+Keep/reuse the controller where this process bound is needed and separately bound
+request/body admission. No background polling, hidden retries or new service.
+
+Independent packed ESM/CJS consumers include the published game-runtime save
+session: commit then lose response, dispose/restart, load and replay the same ID
+without a second effect. See [design](docs/design/conditional-records.md),
+[ADR0013](docs/adrs/0013-conditional-record-receipts.md) and
+[validation](docs/tdrs/0013-conditional-record-validation.md). Approved source/main
+CI and owning main/production OIDC release plus registry/consumer verification
+are required before adoption.

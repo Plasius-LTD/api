@@ -1,1 +1,1 @@
-{"name":"neutral-maintenance-jobs-consumer","private":true,"type":"module","dependencies":{"@plasius/api":"file:./adapter.tgz"},"devDependencies":{"@types/node":"26.6.6"}}
+{"name":"neutral-maintenance-jobs-consumer","private":true,"type":"module","dependencies":{"@plasius/api":"file:./adapter.tgz"},"devDependencies":{"@types/node":"26.6.6","@plasius/game-runtime":"0.3.0"}}

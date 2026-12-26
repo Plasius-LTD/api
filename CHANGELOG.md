@@ -6,20 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-- Record verified1.6.0 scoped-credential publication, exact registry/provenance,
-  independent ESM/CJS consumers and preserved queue/root exports.
+### Added
 
-- **Added**
-  - (placeholder)
-
-- **Changed**
-  - (placeholder)
-
-- **Fixed**
-  - (placeholder)
-
-- **Security**
-  - (placeholder)
+- Optional conditional-record runtime with bounded JSON objects, atomic revision
+  and receipt updates, exact-ID replay/collision checks and fenced tombstones.
+- Independent packed ESM/CJS and published save-session crash/replay consumers;
+  fresh authorization, deadlines, cancellation and bounded outstanding calls.
 
 ## [1.6.0] - 2026-12-26
 
