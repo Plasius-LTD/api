@@ -462,8 +462,11 @@ qualification precede site adoption; no local usable publication or new stage.
 
 Optional `@plasius/api/service-credentials` exports `issueServiceCredential`,
 `serviceCredentialId`, `authenticateServiceCredential`, types and format limits.
-This source is not yet a qualified registry release. Root and queue APIs remain
-stable; no dependency or browser worker credential is added.
+Verified release1.6.0 was published through owning main/cd.yml/production OIDC
+CD51868771836 at33bde1b2395288ce65845c4c924aa056fe03b46c. Exact registry bytes,
+signed source/workflow provenance, independent consumers/types/audits are
+qualified. Root and queue APIs remain stable; no dependency or browser worker
+credential is added. Actual site/worker/Keychain adoption remains separate.
 
 Issuance requires explicit `subject`, exact queue/operation `grants`, server `now`
 and `ttlMs` (positive milliseconds capped at30 days, with no default). Each subject/queue/
