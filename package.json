@@ -39,6 +39,10 @@
     "./leased-jobs": {
       "types": "./dist/controls/leasedJobs.d.ts",
       "default": "./dist/controls/leasedJobs.js"
+    },
+    "./service-credentials": {
+      "types": "./dist/controls/serviceCredentials.d.ts",
+      "default": "./dist/controls/serviceCredentials.js"
     }
   },
   "scripts": {

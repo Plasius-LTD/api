@@ -457,3 +457,45 @@ See [design](docs/design/leased-worker-jobs.md), [ADR0011](docs/adrs/0011-bounde
 and [validation](docs/tdrs/0011-leased-job-validation.md). Source/main CI, approved
 main/cd.yml/production OIDC, exact registry/provenance and installed-consumer
 qualification precede site adoption; no local usable publication or new stage.
+
+## Scoped service credentials (Task95)
+
+Optional `@plasius/api/service-credentials` exports `issueServiceCredential`,
+`serviceCredentialId`, `authenticateServiceCredential`, types and format limits.
+This source is not yet a qualified registry release. Root and queue APIs remain
+stable; no dependency or browser worker credential is added.
+
+Issuance requires explicit `subject`, exact queue/operation `grants`, server `now`
+and `ttlMs` (positive milliseconds capped at30 days, with no default). Each subject/queue/
+operation is1–80 ASCII token characters; up to16 distinct queues and16 distinct
+operations per queue are allowed. Wildcards, duplicates, empty/overfull grants
+and unsafe time arithmetic reject with fixed `ServiceCredentialInputError`.
+
+The issuer uses established Node random bytes for a public ID and separate
+secret. It returns an81-character canonical `psc1` credential once alongside a
+detached deeply frozen descriptor. Persist only `record` (ID, subject, grants,
+issue/expiry time and SHA-256 digest). Send `credential` directly to secure storage
+such as Keychain; never logs, source control, URLs or a browser. The helper is
+not an issuance-authority check, storage adapter or automatic rotation service.
+
+`serviceCredentialId(raw)` validates the complete canonical format before returning
+the public lookup ID. Fetch its authoritative descriptor freshly on each operation;
+never accept a descriptor from the caller. `authenticateServiceCredential(raw,
+stored, {subject, queue, operation, now})` checks identity/hash, exact scope,
+issue/expiry/lifetime and immediate `revokedAt`, returning only a frozen `{id,
+subject}` or null. It reuses the API's constant-time comparison. Malformed values,
+unknown fields, accessors/prototypes, wrong scope/secret and revoked/expired records
+fail closed without reflecting credentials. No permissions beyond the host's
+purpose-specific queue operations are implied.
+
+Hosts must authenticate every job claim/result, reread worker-enabled/revocation
+state, authorize issuance/rotation and securely dispose raw one-time material.
+Rotate by issuing a new descriptor and revoking the old under host authority;
+old tokens cannot authenticate with replacement descriptors. No new primitive,
+network, shell, Keychain or storage implementation is introduced by this module.
+Independent packed maintenance consumers verify actual queue+credential composition
+in ESM/CJS with strict types. See [design](docs/design/scoped-service-credentials.md),
+[ADR0012](docs/adrs/0012-scoped-service-credentials.md) and
+[validation](docs/tdrs/0012-service-credential-validation.md). Owning source/main
+CI, normal main/production OIDC CD and exact registry/provenance/consumer checks
+precede host adoption; no new staging or local usable publication.
