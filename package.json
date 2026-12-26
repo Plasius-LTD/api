@@ -47,10 +47,20 @@
     "./conditional-records": {
       "types": "./dist/controls/conditionalRecords.d.ts",
       "default": "./dist/controls/conditionalRecords.js"
+    },
+    "./body-reader": {
+      "import": {
+        "types": "./dist/web/bodyReader.d.ts",
+        "default": "./dist/web/bodyReader.js"
+      },
+      "require": {
+        "types": "./dist/controls/bodyReader.d.ts",
+        "default": "./dist/controls/bodyReader.js"
+      }
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && tsc -p tsconfig.web.json && node scripts/write-web-package-marker.cjs",
     "watch": "tsc -w",
     "clean": "rimraf dist tsconfig.tsbuildinfo",
     "prestart": "npm run clean && npm run build",

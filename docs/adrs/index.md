@@ -15,3 +15,4 @@
 - [ADR-0013: Support host-owned shared request counters](./adr-0013-shared-request-counters.md)
 
 - [ADR0013: Conditional-record receipts](0013-conditional-record-receipts.md)
+- [ADR0014: Portable bounded native response consumption](0014-portable-bounded-body-reader.md)
