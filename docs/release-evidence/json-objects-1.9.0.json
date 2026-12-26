@@ -1,0 +1,127 @@
+{
+  "package": "@plasius/api",
+  "version": "1.9.0",
+  "source": "19355d967afaede219d6e00f4fd5c4b65b4effe8",
+  "mainCi": 51924035699,
+  "publishRun": 51924146610,
+  "productionDeploymentIds": [
+    8859097052
+  ],
+  "artifacts": [
+    {
+      "id": 17903310221,
+      "name": "plasius-api-1.9.0.tgz",
+      "digest": "sha256:c1c214d09a5739319bb2524c3ff78853e3ca289df6c155ea3eafa57404bdf69d"
+    },
+    {
+      "id": 17902558846,
+      "name": "sbom.cdx.json",
+      "digest": "sha256:0f6bf3edb3abb091a852e5091a79d62f66570deb08759a32a43c90b6007aca03"
+    }
+  ],
+  "archiveSha256": "c1c214d09a5739319bb2524c3ff78853e3ca289df6c155ea3eafa57404bdf69d",
+  "packedFiles": 187,
+  "registryBytesMatchPipeline": true,
+  "integrity": "sha512-yt3OOiiOGIHUEyTwa5ExjfPQ8HbE5fxNvTZARbO6IQeHbXTQVhAAhuSmGmuUFjEfIdksCMDvfjTY9RaqnqacwQ==",
+  "sbomComponents": 12,
+  "signedSourceWorkflowProvenance": "passed by npm audit signatures plus decoded source/ref/subject checks",
+  "consumers": {
+    "archive": {
+      "cases": 32,
+      "installedBytesMatchArchive": true,
+      "strictEsmCjsTypes": "passed",
+      "auditVulnerabilities": 0,
+      "chromium": {
+        "browser": "Chromium",
+        "checks": [
+          "native browser without Node globals",
+          "ordinary nested JSON",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "unsafe key rejection",
+          "object-only finite data",
+          "structural budget",
+          "fixed public policy error"
+        ],
+        "passed": 10,
+        "bundledBytes": 80938,
+        "externalRequests": 0,
+        "nodeDependencies": 0,
+        "fixtureOnly": true
+      },
+      "webkit": {
+        "browser": "WebKit",
+        "checks": [
+          "native browser without Node globals",
+          "ordinary nested JSON",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "unsafe key rejection",
+          "object-only finite data",
+          "structural budget",
+          "fixed public policy error"
+        ],
+        "passed": 10,
+        "bundledBytes": 80938,
+        "externalRequests": 0,
+        "nodeDependencies": 0,
+        "fixtureOnly": true
+      }
+    },
+    "registry": {
+      "cases": 32,
+      "installedBytesMatchArchive": true,
+      "strictEsmCjsTypes": "passed",
+      "auditVulnerabilities": 0,
+      "chromium": {
+        "browser": "Chromium",
+        "checks": [
+          "native browser without Node globals",
+          "ordinary nested JSON",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "unsafe key rejection",
+          "object-only finite data",
+          "structural budget",
+          "fixed public policy error"
+        ],
+        "passed": 10,
+        "bundledBytes": 80938,
+        "externalRequests": 0,
+        "nodeDependencies": 0,
+        "fixtureOnly": true
+      },
+      "webkit": {
+        "browser": "WebKit",
+        "checks": [
+          "native browser without Node globals",
+          "ordinary nested JSON",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "exact UTF8 byte boundary",
+          "unsafe key rejection",
+          "object-only finite data",
+          "structural budget",
+          "fixed public policy error"
+        ],
+        "passed": 10,
+        "bundledBytes": 80938,
+        "externalRequests": 0,
+        "nodeDependencies": 0,
+        "fixtureOnly": true
+      }
+    }
+  },
+  "adopted": false,
+  "liveGameAdmitted": false,
+  "tagDereferencesReleaseSource": true,
+  "registrySignaturesVerified": 23,
+  "registryAttestationsVerified": 10
+}

@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Record the verified1.9.0 portable JSON-object release and independent installed
+  ESM/CJS/native-browser qualification with remaining host/mobile gates.
+
 - **Added**
   - (placeholder)
 

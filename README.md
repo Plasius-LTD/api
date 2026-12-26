@@ -629,11 +629,11 @@ Verified release: @plasius/api@1.8.0, source4cef985f694e8ec0e6886864d78f9b7db93d
 Source qualification:47 reader regressions/439 total Vitest and26 installed consumer cases pass. Reader49lines/13functions/58branches100%, marker7lines/1function100%; combined1439/1554lines92.59%. Strict source/changed-test types, lint/build/privacy/pack and full audit0. The optional reader does not grant DTO/world authority; admission and concurrency remain host-owned.
 
 
-## Portable JSON object budgets (unreleased source)
+## Portable JSON object budgets (1.9.0)
 
 The optional `@plasius/api/json-objects` entry is implemented for browser and
-Node consumers. It remains pending owning CI/CD/registry qualification; do not
-adopt a source/candidate alias. `isBoundedJsonObject(raw, budget)` validates a
+Node consumers, published and independently qualified in1.9.0. Consume the
+registry release; do not adopt a source/candidate alias. `isBoundedJsonObject(raw, budget)` validates a
 bounded object string without altering its exact bytes. Explicit budgets cover
 UTF8 bytes, depth, nodes, array length, object keys, key units and string units.
 Invalid closed policy throws fixed `JsonObjectInputError`; invalid or excessive
@@ -643,3 +643,7 @@ No Node globals or storage/auth/network capability is provided by this leaf.
 See [the contract](docs/design/portable-json-objects.md),
 [ADR0015](docs/adrs/0015-portable-json-object-budgets.md) and
 [qualification](docs/tdrs/0015-json-object-validation.md).
+
+[The1.9.0 release evidence](docs/release-evidence/json-objects-1.9.0.json)
+records actual archive/registry/installed/native-browser qualification, distinct
+from any application rollout or physical mobile performance claim.
