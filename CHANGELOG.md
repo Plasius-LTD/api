@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Record verified1.6.0 scoped-credential publication, exact registry/provenance,
+  independent ESM/CJS consumers and preserved queue/root exports.
+
 - **Added**
   - (placeholder)
 
